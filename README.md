@@ -96,6 +96,40 @@ and returns `{"prediction": "SL", "probabilities": {...}, "known_pitcher": true,
 
 At hobby traffic, expected cost is near $0 within the free tier, or about $1.65 per 1M requests beyond it.
 
+## Part 2: Pitch classification (MLB's PitchNet + a graph extension)
+
+A separate, much easier task: **label a pitch's type after it is thrown**, from its own tracking data. This is the job MLB's real-time classifier does. The method follows [MLB Pitch Classification](https://technology.mlblogs.com/mlb-pitch-classification-64a1e32ee079) (Schwartz & Sharpe, MLB Technology Blog, 2020). The numbers here are **not comparable** to the next-pitch prediction results above.
+
+- **Features** (`src/pitchgnn/classify/etl.py`, PySpark):
+  - velocity, spin rate, spin axis, horizontal/vertical break, release point, extension;
+  - **lefties mirrored** to right-handed;
+  - **pitcher-relative scaling** from rolling min/max/mean/std over the pitcher's previous 300 pitches. This is the article's "scaled velocity", and it uses no labels and only earlier pitches.
+- **Models:**
+  - **League GBM:** gradient boosting with no pitcher identity, the article's league-wide classifier (it used XGBoost).
+  - **PitchNet:** a shared single-hidden-layer network plus a learned pitcher embedding. Pitcher IDs are randomly masked to a generic ID during training; debuting pitchers use the generic embedding.
+  - **PitchNet + kNN average:** debuting pitchers get the mean embedding of their 10 most similar known pitchers. This automates the article's manual "average similar pitchers" initialization.
+  - **PitchNet-GNN:** the pitcher embedding comes from GraphSAGE over a kNN pitcher-similarity graph. Similarity is measured on label-free arsenal fingerprints: a velocity × break histogram plus quantiles and release point.
+- **Splits:** train on 2021–22 (1.41M pitches), validate on the first half of 2023, test on the second half (353K pitches; 17% from pitchers with no 2021–22 history, the "debut" group). The configuration was chosen on validation.
+- **Fingerprints:** debuting pitchers' fingerprints use that window's *unlabeled* tracking data, as MLB's daily arsenal-detection job does. Known pitchers keep their training-window fingerprint.
+
+| Test set | Accuracy | Known | Debut | In-arsenal % | Log loss |
+|---|---|---|---|---|---|
+| League GBM (no identity) | 91.1% | 91.2% | **90.4%** | 94.6% | 0.256 |
+| **PitchNet** | **93.8%** | **94.6%** | 89.5% | **97.3%** | **0.216** |
+| PitchNet + kNN-average debut init | 93.5% | 94.6% | 88.1% | 97.2% | 0.240 |
+| PitchNet-GNN (similarity graph) | 93.3% | 94.5% | 87.3% | 97.3% | 0.274 |
+
+"Ground truth" is Statcast's own published classification, which is itself the output of MLB's model plus manual review. These numbers measure agreement with MLB's labels. In-arsenal % is how often the prediction is a pitch that makes up at least 2% of that pitcher's pitches in the window.
+
+**Findings**
+- Reproducing PitchNet works: pitcher embeddings add +2.7 points over the identity-free league model, almost all on known pitchers (94.6% vs 91.2%).
+- **The graph does not help.** The GNN ties PitchNet on known pitchers and is worse on debuts, as is the kNN-average initialization. Arsenals that look similar in tracking data don't reliably share pitch names: the article notes that labels follow what *the pitcher* calls the pitch, so one pitcher's cutter is another's slider. Borrowing neighbours' embeddings imports their naming conventions.
+- Also tried, and rejected on validation: during training, giving masked pitchers a noisy fingerprint from their first 150 pitches (`--debut-fp`) to mimic real debuts. Debut validation accuracy fell from about 87% to 85.5%.
+- For debuting pitchers, the identity-free GBM is best (90.4%). A practical system would route debut pitches to it until a pitcher has history.
+- Single seed; MPS training is not bit-deterministic, and reruns move debut numbers by about ±0.3 points.
+
+Reproduce: `make classify-etl classify` (after `make data`).
+
 ## Limitations / next steps
 - The graph is static per season. A rolling graph (matchups up to yesterday) would be the fair way to test whether graph structure adds anything beyond season-to-date mixes.
 - Pitch classes come from Statcast's own classification, which changed over time (e.g. the 2023 sweeper code). Merging SL/ST/SV avoids artificial label shift but hides the distinction.
@@ -105,6 +139,8 @@ At hobby traffic, expected cost is near $0 within the free tier, or about $1.65 
 ```
 src/pitchgnn/   config, etl_spark, features (numpy-only, shared with serving), graph, data,
                 model, baselines, train, metrics, export
+src/pitchgnn/classify/  Part 2: etl (tracking + rolling scaling), features (fingerprints, kNN graph),
+                models (PitchNet, PitchNet-GNN), run
 serving/        lambda_handler.py, Dockerfile, template.yaml (SAM), bench.py, model/ (ONNX + id maps)
 scripts/        download_statcast.py, emr_submit.sh
 tests/          ETL leakage/lag tests, feature/graph/model tests, serving parity tests

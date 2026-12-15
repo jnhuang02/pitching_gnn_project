@@ -3,7 +3,7 @@ PY ?= python
 export PYTHONPATH := src
 SEASONS := 2021 2022 2023
 
-.PHONY: data etl baselines train ablation export bench test all
+.PHONY: data etl baselines train ablation export bench test all classify-etl classify
 
 data:        ## download raw Statcast CSVs (~1.3 GB)
 	$(PY) scripts/download_statcast.py $(SEASONS)
@@ -25,6 +25,12 @@ export:      ## ONNX + id maps -> serving/model/
 
 bench:       ## local warm-handler latency
 	$(PY) serving/bench.py
+
+classify-etl:  ## Part 2: tracking features + rolling pitcher scaling -> data/processed/classify
+	$(PY) -m pitchgnn.classify.etl --input $(foreach y,$(SEASONS),data/raw/statcast_$(y).csv) --output data/processed/classify
+
+classify:      ## Part 2: league GBM, PitchNet, kNN init, PitchNet-GNN -> artifacts/classify_results.json
+	$(PY) -m pitchgnn.classify.run
 
 test:
 	$(PY) -m pytest -q tests
