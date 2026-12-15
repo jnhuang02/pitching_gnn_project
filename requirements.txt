@@ -1,0 +1,12 @@
+# Training / ETL environment (serving deps are in serving/requirements.txt)
+torch>=2.3
+torch_geometric>=2.5
+pyspark>=3.5        # needs Java 17+
+pandas>=2.1
+pyarrow>=14
+numpy>=1.26
+scikit-learn>=1.4
+onnx>=1.16
+onnxruntime>=1.18
+pybaseball>=2.2.7
+pytest>=8

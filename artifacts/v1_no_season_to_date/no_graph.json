@@ -1,0 +1,88 @@
+{
+  "config": {
+    "epochs": 12,
+    "batch": 2048,
+    "lr": 0.002,
+    "hidden": 64,
+    "patience": 3,
+    "no_graph": true,
+    "device": "mps",
+    "seed": 0
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 1.3698219691611988,
+      "val_n": 362716,
+      "val_accuracy": 0.4585102394159618,
+      "val_top2_accuracy": 0.754300885541305,
+      "val_macro_f1": 0.3641916614300836,
+      "val_log_loss": 1.2434738736060016,
+      "val_group_accuracy": 0.5824805081661686
+    },
+    {
+      "epoch": 1,
+      "train_loss": 1.1847732285000725,
+      "val_n": 362716,
+      "val_accuracy": 0.45950275146395525,
+      "val_top2_accuracy": 0.7583095314240342,
+      "val_macro_f1": 0.4230608602311255,
+      "val_log_loss": 1.2351990175050935,
+      "val_group_accuracy": 0.5775234618820234
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.1578615939039312,
+      "val_n": 362716,
+      "val_accuracy": 0.46998753845984187,
+      "val_top2_accuracy": 0.761267768722637,
+      "val_macro_f1": 0.41714757830258964,
+      "val_log_loss": 1.2439085979123008,
+      "val_group_accuracy": 0.5921437157445495
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.1412026331696792,
+      "val_n": 362716,
+      "val_accuracy": 0.4728217117524454,
+      "val_top2_accuracy": 0.7605399265541084,
+      "val_macro_f1": 0.43054120304634946,
+      "val_log_loss": 1.2496839850654102,
+      "val_group_accuracy": 0.5925765612765911
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.128262212659625,
+      "val_n": 362716,
+      "val_accuracy": 0.4734585736499079,
+      "val_top2_accuracy": 0.7587616758014535,
+      "val_macro_f1": 0.4147550667617016,
+      "val_log_loss": 1.2577897752621698,
+      "val_group_accuracy": 0.5919727831140617
+    }
+  ],
+  "val": {
+    "n": 362716,
+    "accuracy": 0.45950275146395525,
+    "top2_accuracy": 0.7583095314240342,
+    "macro_f1": 0.4230608602311255,
+    "log_loss": 1.2351990175050935,
+    "group_accuracy": 0.5775234618820234,
+    "accuracy_seen_pitcher": 0.4583781152401785,
+    "n_seen_pitcher": 316348,
+    "accuracy_new_pitcher": 0.46717563837129056,
+    "n_new_pitcher": 46368
+  },
+  "test": {
+    "n": 354161,
+    "accuracy": 0.4470565646697406,
+    "top2_accuracy": 0.7427215306033131,
+    "macro_f1": 0.4096254285264127,
+    "log_loss": 1.2738294252185252,
+    "group_accuracy": 0.5722708033916778,
+    "accuracy_seen_pitcher": 0.445465164554468,
+    "n_seen_pitcher": 284222,
+    "accuracy_new_pitcher": 0.4535237850126539,
+    "n_new_pitcher": 69939
+  }
+}

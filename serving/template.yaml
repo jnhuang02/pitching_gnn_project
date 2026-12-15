@@ -1,0 +1,92 @@
+# AWS SAM template: Lambda (container image) behind an API Gateway HTTP API.
+# NOT deployed. To deploy (creates billable resources and a public endpoint):
+#   sam build -t serving/template.yaml
+#   sam deploy --guided --parameter-overrides AlertEmail=you@example.com
+#
+# Cost guards:
+#   * API throttling: 10 req/s steady, burst 20 (excess requests get HTTP 429
+#     and are not billed to Lambda)
+#   * Lambda reserved concurrency 5: hard cap on parallel executions
+#   * AWS Budgets alert at $2/month, actual and forecasted, emailed to AlertEmail.
+#     The budget covers the WHOLE AWS account, not just this stack. It only
+#     notifies; it does not shut anything down.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Next-pitch prediction API (GNN-Transformer, ONNX Runtime)
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Email address that receives the budget alerts
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 2
+  ThrottleRateLimit:
+    Type: Number
+    Default: 10
+    Description: Steady-state requests per second across the API
+  ThrottleBurstLimit:
+    Type: Number
+    Default: 20
+
+Resources:
+  PitchApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ThrottleRateLimit
+        ThrottlingBurstLimit: !Ref ThrottleBurstLimit
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [POST]
+
+  PredictFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures: [arm64]
+      MemorySize: 1024
+      Timeout: 10
+      ReservedConcurrentExecutions: 5
+      Events:
+        Predict:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PitchApi
+            Path: /predict
+            Method: POST
+    Metadata:
+      DockerContext: ..
+      Dockerfile: serving/Dockerfile
+
+  CostBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-monthly"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUsd
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:   # money already spent this month passed the limit
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+        - Notification:   # on track to pass the limit by month end
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+
+Outputs:
+  PredictUrl:
+    Value: !Sub "https://${PitchApi}.execute-api.${AWS::Region}.amazonaws.com/predict"
