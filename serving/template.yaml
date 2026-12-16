@@ -39,6 +39,7 @@ Resources:
       CorsConfiguration:
         AllowOrigins: ["*"]
         AllowMethods: [POST]
+        AllowHeaders: [content-type]   # JSON POSTs from a browser send a CORS preflight
 
   PredictFunction:
     Type: AWS::Serverless::Function

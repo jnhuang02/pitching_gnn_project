@@ -17,7 +17,7 @@ Request body:
      "description": "swinging_strike", "same_at_bat": true}
   ]
 }
-Response: {"prediction": "SL", "probabilities": {"FF": 0.21, ...}, "model_graph_season": 2023}
+Response: {"prediction": "SL", "probabilities": {"FF": 0.21, ...}, "model_graph_season": 2026}
 
 Dependencies: numpy + onnxruntime only. The model and metadata ship inside
 the image (no S3 fetch on cold start).

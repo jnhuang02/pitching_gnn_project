@@ -1,7 +1,7 @@
 {
   "n": 2000,
-  "p50_ms": 0.379,
-  "p95_ms": 0.427,
-  "p99_ms": 0.527,
+  "p50_ms": 0.374,
+  "p95_ms": 0.398,
+  "p99_ms": 0.42,
   "scope": "in-process warm handler on local machine; excludes network, API Gateway and cold start"
 }

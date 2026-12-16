@@ -51,12 +51,16 @@ SEQ_LEN = 8
 # only. This keeps node features free of the labels being predicted (no
 # target leakage in training) and makes train and test look alike: in both,
 # rookies / call-ups appear as UNK nodes.
-#   train: 2022 season        graph: 2021
-#   val:   2023 Mar 30-Jun 30 graph: 2022
-#   test:  2023 Jul 1-Oct 1   graph: 2022
+#   train: 2025 season        graph: 2024
+#   val:   2026 through Jun 30 graph: 2025
+#   test:  2026 from Jul 1     graph: 2025
+# (The original 2022 -> 2023 evaluation is archived in artifacts/eval_2023/.)
 SPLITS = {
-    "train": {"start": "2022-01-01", "end": "2022-12-31", "graph_year": 2021},
-    "val":   {"start": "2023-01-01", "end": "2023-06-30", "graph_year": 2022},
-    "test":  {"start": "2023-07-01", "end": "2023-12-31", "graph_year": 2022},
+    "train": {"start": "2025-01-01", "end": "2025-12-31", "graph_year": 2024},
+    "val":   {"start": "2026-01-01", "end": "2026-06-30", "graph_year": 2025},
+    "test":  {"start": "2026-07-01", "end": "2026-12-31", "graph_year": 2025},
 }
-SERVING_GRAPH_YEAR = 2023  # latest full season -> graph used by the deployed model
+SERVING_GRAPH_YEAR = 2026  # latest full season -> graph used by the deployed model
+
+# Pitch classification (Part 2) trains on every season before the val/test year.
+CLASSIFY_TRAIN_YEARS = [2021, 2022, 2023, 2024, 2025]

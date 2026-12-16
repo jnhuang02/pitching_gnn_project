@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pitchgnn.config import SERVING_GRAPH_YEAR
+
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "serving" / "model" / "pitch_model.onnx"
 DATA = ROOT / "data" / "processed" / "pitches"
@@ -15,7 +17,7 @@ pytestmark = pytest.mark.skipif(not (MODEL.exists() and DATA.exists()),
 
 @pytest.fixture(scope="module")
 def rows():
-    df = pd.read_parquet(DATA, filters=[("year", "=", 2023)])
+    df = pd.read_parquet(DATA, filters=[("year", "=", SERVING_GRAPH_YEAR)])
     return df.sample(500, random_state=1).reset_index(drop=True)
 
 

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "serving")]
 
 from lambda_handler import handler  # noqa: E402
-from pitchgnn.config import PITCH_CLASSES, SEQ_LEN  # noqa: E402
+from pitchgnn.config import PITCH_CLASSES, SEQ_LEN, SERVING_GRAPH_YEAR  # noqa: E402
 
 
 def row_to_request(r) -> dict:
@@ -51,7 +51,7 @@ def main():
     ap.add_argument("--n", type=int, default=2000)
     args = ap.parse_args()
     import pandas as pd
-    df = pd.read_parquet(ROOT / "data" / "processed" / "pitches", filters=[("year", "=", 2023)])
+    df = pd.read_parquet(ROOT / "data" / "processed" / "pitches", filters=[("year", "=", SERVING_GRAPH_YEAR)])
     rows = df.sample(args.n, random_state=0).to_dict("records")
     events = [{"body": json.dumps(row_to_request(r))} for r in rows]
     for e in events[:50]:  # warm-up

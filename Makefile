@@ -1,11 +1,11 @@
 # Requires: Python env from requirements.txt, Java 17+ for Spark (JAVA_HOME).
 PY ?= python
 export PYTHONPATH := src
-SEASONS := 2021 2022 2023
+SEASONS := 2021 2022 2023 2024 2025 2026
 
 .PHONY: data etl baselines train ablation export bench test all classify-etl classify
 
-data:        ## download raw Statcast CSVs (~1.3 GB)
+data:        ## download raw Statcast CSVs (~2.6 GB)
 	$(PY) scripts/download_statcast.py $(SEASONS)
 
 etl:         ## Spark ETL -> data/processed/pitches (parquet)

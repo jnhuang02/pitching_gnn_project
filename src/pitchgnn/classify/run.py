@@ -8,8 +8,8 @@
                    the article's manual similar-pitcher initialization)
   pitchnet_gnn   : pitcher embedding from GraphSAGE over the similarity graph
 
-Splits: train 2021-2022, val 2023-03-30..06-30, test 2023-07-01..10-01.
-"Known" = pitched in 2021-2022; "debut" = did not.
+Splits: train CLASSIFY_TRAIN_YEARS (2021-2025), val/test = SPLITS["val"/"test"]
+(2026 first / second half). "Known" = pitched in a train year; "debut" = did not.
 
 Known pitchers keep their train-window fingerprint. Debuting pitchers'
 fingerprints use the evaluation window's UNLABELED tracking data
@@ -28,7 +28,7 @@ import torch
 import torch.nn.functional as F
 from sklearn.ensemble import HistGradientBoostingClassifier
 
-from ..config import NUM_CLASSES, SPLITS
+from ..config import CLASSIFY_TRAIN_YEARS, NUM_CLASSES, SPLITS
 from ..data import ROOT
 from ..metrics import evaluate
 from .features import fingerprints, knn_edges, labels, pitch_features
@@ -43,7 +43,7 @@ DEBUT_N = 150
 def load():
     df = pd.read_parquet(DATA)
     df["game_date"] = pd.to_datetime(df["game_date"])
-    train = df[df["year"].isin([2021, 2022])].reset_index(drop=True)
+    train = df[df["year"].isin(CLASSIFY_TRAIN_YEARS)].reset_index(drop=True)
     val = df[(df.game_date >= SPLITS["val"]["start"]) & (df.game_date <= SPLITS["val"]["end"])].reset_index(drop=True)
     test = df[(df.game_date >= SPLITS["test"]["start"]) & (df.game_date <= SPLITS["test"]["end"])].reset_index(drop=True)
     return train, val, test

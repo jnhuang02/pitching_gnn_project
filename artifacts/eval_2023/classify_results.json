@@ -1,0 +1,139 @@
+{
+  "config": {
+    "epochs": 4,
+    "batch": 4096,
+    "device": "mps",
+    "seed": 0,
+    "debut_fp": false
+  },
+  "results": {
+    "league_gbm": {
+      "val": {
+        "n": 359356,
+        "accuracy": 0.9068444662117788,
+        "top2_accuracy": 0.9925728247197765,
+        "macro_f1": 0.8593308839986046,
+        "log_loss": 0.26236192287154025,
+        "group_accuracy": 0.9637963467981612,
+        "in_arsenal": 0.9420964169236078,
+        "accuracy_known": 0.909016421216051,
+        "in_arsenal_known": 0.9437963781530984,
+        "n_known": 324641,
+        "accuracy_debut": 0.8865331989053723,
+        "in_arsenal_debut": 0.9261990494022757,
+        "n_debut": 34715
+      },
+      "test": {
+        "n": 353171,
+        "accuracy": 0.9106834932653021,
+        "top2_accuracy": 0.9924455858493477,
+        "macro_f1": 0.8645143111580589,
+        "log_loss": 0.25568227782043274,
+        "group_accuracy": 0.9655379405443821,
+        "in_arsenal": 0.9458477621322249,
+        "accuracy_known": 0.9119878966709015,
+        "in_arsenal_known": 0.9464468669316831,
+        "n_known": 292812,
+        "accuracy_debut": 0.9043556056263358,
+        "in_arsenal_debut": 0.942941400619626,
+        "n_debut": 60359
+      }
+    },
+    "pitchnet": {
+      "val": {
+        "n": 359356,
+        "accuracy": 0.9440721735549149,
+        "top2_accuracy": 0.9922722870913523,
+        "macro_f1": 0.9249992673178308,
+        "log_loss": 0.19930980624048528,
+        "group_accuracy": 0.9773038435423368,
+        "in_arsenal": 0.9791098520687007,
+        "accuracy_known": 0.9510905892971004,
+        "in_arsenal_known": 0.985553272691989,
+        "n_known": 324641,
+        "accuracy_debut": 0.8784387152527726,
+        "in_arsenal_debut": 0.9188535215324788,
+        "n_debut": 34715
+      },
+      "test": {
+        "n": 353171,
+        "accuracy": 0.9376166219763231,
+        "top2_accuracy": 0.9917348819693577,
+        "macro_f1": 0.9154966745032358,
+        "log_loss": 0.21643571589358848,
+        "group_accuracy": 0.975569908061534,
+        "in_arsenal": 0.9734208074841932,
+        "accuracy_known": 0.9463102605084491,
+        "in_arsenal_known": 0.9808136278567818,
+        "n_known": 292812,
+        "accuracy_debut": 0.8954422704153482,
+        "in_arsenal_debut": 0.9375569509103862,
+        "n_debut": 60359
+      }
+    },
+    "pitchnet_knn": {
+      "val": {
+        "n": 359356,
+        "accuracy": 0.9426390543082626,
+        "top2_accuracy": 0.9915070292411982,
+        "macro_f1": 0.9215886554564835,
+        "log_loss": 0.21276704065225216,
+        "group_accuracy": 0.9775348122752925,
+        "in_arsenal": 0.9785254733467648,
+        "accuracy_known": 0.9510905892971004,
+        "in_arsenal_known": 0.985553272691989,
+        "n_known": 324641,
+        "accuracy_debut": 0.8636036295549474,
+        "in_arsenal_debut": 0.9128042632867637,
+        "n_debut": 34715
+      },
+      "test": {
+        "n": 353171,
+        "accuracy": 0.9351928669114962,
+        "top2_accuracy": 0.9905201729473825,
+        "macro_f1": 0.9101361344147235,
+        "log_loss": 0.24034751773383348,
+        "group_accuracy": 0.9758785404237608,
+        "in_arsenal": 0.971968253339034,
+        "accuracy_known": 0.9463102605084491,
+        "in_arsenal_known": 0.9808136278567818,
+        "n_known": 292812,
+        "accuracy_debut": 0.8812604582580891,
+        "in_arsenal_debut": 0.9290578041385709,
+        "n_debut": 60359
+      }
+    },
+    "pitchnet_gnn": {
+      "val": {
+        "n": 359356,
+        "accuracy": 0.9436631084495598,
+        "top2_accuracy": 0.9905358474604571,
+        "macro_f1": 0.9224737460124145,
+        "log_loss": 0.23648752427731837,
+        "group_accuracy": 0.9776322087289484,
+        "in_arsenal": 0.9785533009049522,
+        "accuracy_known": 0.9509488943171072,
+        "in_arsenal_known": 0.9841332425664041,
+        "n_known": 324641,
+        "accuracy_debut": 0.8755293100965,
+        "in_arsenal_debut": 0.9263718853521532,
+        "n_debut": 34715
+      },
+      "test": {
+        "n": 353171,
+        "accuracy": 0.9329956310116063,
+        "top2_accuracy": 0.9879123710610441,
+        "macro_f1": 0.9096444949645083,
+        "log_loss": 0.27432124271765723,
+        "group_accuracy": 0.9747770909842541,
+        "in_arsenal": 0.9726251589173517,
+        "accuracy_known": 0.9452925426553557,
+        "in_arsenal_known": 0.9801408412223542,
+        "n_known": 292812,
+        "accuracy_debut": 0.873341175301115,
+        "in_arsenal_debut": 0.9361652777547673,
+        "n_debut": 60359
+      }
+    }
+  }
+}

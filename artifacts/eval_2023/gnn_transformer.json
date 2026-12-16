@@ -1,0 +1,138 @@
+{
+  "config": {
+    "epochs": 12,
+    "batch": 2048,
+    "lr": 0.002,
+    "hidden": 64,
+    "patience": 3,
+    "no_graph": false,
+    "device": "mps",
+    "seed": 0
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 1.3442250260377897,
+      "val_n": 362716,
+      "val_accuracy": 0.4655846447358264,
+      "val_top2_accuracy": 0.764380396784261,
+      "val_macro_f1": 0.3565127885445974,
+      "val_log_loss": 1.2004411790226037,
+      "val_group_accuracy": 0.5858853758863684
+    },
+    {
+      "epoch": 1,
+      "train_loss": 1.1567029060288663,
+      "val_n": 362716,
+      "val_accuracy": 0.4769047960387741,
+      "val_top2_accuracy": 0.7728388050154942,
+      "val_macro_f1": 0.4310157054433158,
+      "val_log_loss": 1.170673946959854,
+      "val_group_accuracy": 0.5959207754827468
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.1311449202312458,
+      "val_n": 362716,
+      "val_accuracy": 0.4806019034175498,
+      "val_top2_accuracy": 0.773839587997221,
+      "val_macro_f1": 0.4030968554836542,
+      "val_log_loss": 1.1732458619261976,
+      "val_group_accuracy": 0.5998604969176987
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.1163833002699854,
+      "val_n": 362716,
+      "val_accuracy": 0.484847649400633,
+      "val_top2_accuracy": 0.7786477574741671,
+      "val_macro_f1": 0.4469512725018318,
+      "val_log_loss": 1.1593406847814038,
+      "val_group_accuracy": 0.6006848333131155
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.1053316354622196,
+      "val_n": 362716,
+      "val_accuracy": 0.4868078606954201,
+      "val_top2_accuracy": 0.7776497314703514,
+      "val_macro_f1": 0.4303046547379057,
+      "val_log_loss": 1.1543934298848855,
+      "val_group_accuracy": 0.6047403478203333
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.0964702387403538,
+      "val_n": 362716,
+      "val_accuracy": 0.4885723265585196,
+      "val_top2_accuracy": 0.7797257358374045,
+      "val_macro_f1": 0.43906341284951267,
+      "val_log_loss": 1.1603481815086976,
+      "val_group_accuracy": 0.6041200277903374
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.0886438239843672,
+      "val_n": 362716,
+      "val_accuracy": 0.49012450512246497,
+      "val_top2_accuracy": 0.7801944220822903,
+      "val_macro_f1": 0.4421592009162034,
+      "val_log_loss": 1.1540972479243605,
+      "val_group_accuracy": 0.6061712193561906
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.0815555645077275,
+      "val_n": 362716,
+      "val_accuracy": 0.491458882431434,
+      "val_top2_accuracy": 0.7814846877446818,
+      "val_macro_f1": 0.4390019005514582,
+      "val_log_loss": 1.157332867727841,
+      "val_group_accuracy": 0.6073374210125828
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.0747595247374961,
+      "val_n": 362716,
+      "val_accuracy": 0.49198546521245273,
+      "val_top2_accuracy": 0.7816252936181475,
+      "val_macro_f1": 0.4481079088114366,
+      "val_log_loss": 1.1569229033561008,
+      "val_group_accuracy": 0.606838408010675
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.068975556601098,
+      "val_n": 362716,
+      "val_accuracy": 0.4914450975418785,
+      "val_top2_accuracy": 0.7813578667607715,
+      "val_macro_f1": 0.44951835613994023,
+      "val_log_loss": 1.1558673269752937,
+      "val_group_accuracy": 0.6061160797979687
+    }
+  ],
+  "val": {
+    "n": 362716,
+    "accuracy": 0.49012450512246497,
+    "top2_accuracy": 0.7801944220822903,
+    "macro_f1": 0.4421592009162034,
+    "log_loss": 1.1540972467885893,
+    "group_accuracy": 0.6061712193561906,
+    "accuracy_seen_pitcher": 0.488616966125912,
+    "n_seen_pitcher": 316348,
+    "accuracy_new_pitcher": 0.5004097653554175,
+    "n_new_pitcher": 46368
+  },
+  "test": {
+    "n": 354161,
+    "accuracy": 0.4807079266209436,
+    "top2_accuracy": 0.7674616911517643,
+    "macro_f1": 0.4266143750711057,
+    "log_loss": 1.1874435246011248,
+    "group_accuracy": 0.6023475199132597,
+    "accuracy_seen_pitcher": 0.47851679321094076,
+    "n_seen_pitcher": 284222,
+    "accuracy_new_pitcher": 0.489612376499521,
+    "n_new_pitcher": 69939
+  }
+}
