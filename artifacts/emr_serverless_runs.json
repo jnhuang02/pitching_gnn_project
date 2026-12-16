@@ -1,0 +1,45 @@
+{
+  "service": "Amazon EMR Serverless (Spark 3.5, EMR 7.9.0)",
+  "inputs": "statcast_2021..2026.csv (2.6 GB) from S3",
+  "spark_conf": "driver 4 vCPU/14g, 2 executors x 4 vCPU/14g; application capped at 16 vCPU / 64 GB",
+  "runs": [
+    {
+      "name": "pitchgnn-pitches",
+      "state": "SUCCESS",
+      "release_label": "emr-7.9.0",
+      "region": "us-east-1",
+      "created": "2026-12-15T20:07:03.343000-08:00",
+      "execution_seconds": 119,
+      "vcpu_hours": 0.364,
+      "memory_gb_hours": 1.458,
+      "storage_gb_hours": 1.822
+    },
+    {
+      "name": "pitchgnn-classify",
+      "state": "SUCCESS",
+      "release_label": "emr-7.9.0",
+      "region": "us-east-1",
+      "created": "2026-12-15T20:10:09.903000-08:00",
+      "execution_seconds": 273,
+      "vcpu_hours": 0.891,
+      "memory_gb_hours": 3.564,
+      "storage_gb_hours": 4.456
+    }
+  ],
+  "estimated_cost_usd": 0.095,
+  "verification": {
+    "pitches": {
+      "rows_emr": 4262620,
+      "rows_local": 4262620,
+      "columns": 82,
+      "mismatching_values": 0
+    },
+    "classify": {
+      "rows_emr": 4246564,
+      "rows_local": 4246564,
+      "columns": 33,
+      "mismatching_values": 0
+    },
+    "note": "EMR output compared with the local Spark 4 run row by row after sorting on (game_pk, pitcher, at_bat_number, pitch_number); numeric tolerance 1e-9; identical null counts."
+  }
+}

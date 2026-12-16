@@ -3,7 +3,7 @@
 Predict the type of the next MLB pitch **before it is thrown**, from the game state, the pitcher's previous pitches in the game, the pitcher's season-to-date mix, and a pitcher↔batter matchup graph built from the prior season.
 
 - **Data:** 4,262,620 regular-season Statcast pitches (2021–2026), via `pybaseball`
-- **ETL:** PySpark (runs locally or on EMR unchanged)
+- **ETL:** PySpark, run on **AWS EMR Serverless** (EMR 7.9 / Spark 3.5) and locally; the two outputs are identical row for row
 - **Model:** PyTorch Geometric `TransformerConv` graph encoder + Transformer sequence encoder
 - **Serving:** ONNX Runtime in an AWS Lambda container behind API Gateway (SAM template, **not deployed**)
 
@@ -67,7 +67,14 @@ make bench      # artifacts/latency.json
 make test
 ```
 
-**ETL on EMR:** `BUCKET=... CLUSTER_ID=... ./scripts/emr_submit.sh` uploads the CSVs and code and adds a Spark step. The published numbers come from a local Spark run of the same script.
+**ETL on AWS EMR Serverless:** `BUCKET=... APP_ID=... ROLE_ARN=... ./scripts/emr_serverless_submit.sh` uploads the six season CSVs and both ETL scripts to S3 and runs them as EMR Serverless Spark jobs (EMR 7.9.0, Spark 3.5). Both ETLs were run this way on all 2021–2026 data (`artifacts/emr_serverless_runs.json`):
+
+| Job | Runtime | vCPU-hours | Output rows |
+|---|---|---|---|
+| Next-pitch ETL | 2.0 min | 0.36 | 4,262,620 |
+| Classification ETL | 4.6 min | 0.89 | 4,246,564 |
+
+Total cost was about $0.10. Each EMR output was compared with the local Spark 4 output row by row (82 and 33 columns, numeric tolerance 1e-9): **0 mismatching values**, so the models can be trained from either. The application is capped at 16 vCPU / 64 GB and auto-stops after 5 idle minutes; the job role can only access its one bucket. `scripts/emr_submit.sh` is the equivalent for a classic EMR cluster.
 
 ## Serving API (not deployed)
 
@@ -147,7 +154,7 @@ src/pitchgnn/   config, etl_spark, features (numpy-only, shared with serving), g
 src/pitchgnn/classify/  Part 2: etl (tracking + rolling scaling), features (fingerprints, kNN graph),
                 models (PitchNet, PitchNet-GNN), run
 serving/        lambda_handler.py, Dockerfile, template.yaml (SAM), bench.py, model/ (ONNX + id maps)
-scripts/        download_statcast.py, emr_submit.sh
+scripts/        download_statcast.py, emr_serverless_submit.sh (recorded EMR run), emr_submit.sh (classic EMR)
 tests/          ETL leakage/lag tests, feature/graph/model tests, serving parity tests
 notebooks/      01_initial_sketch.ipynb (original exploration; superseded by src/)
 artifacts/      metrics JSON + checkpoints for the 2026 evaluation; eval_2023/ = earlier 2022→2023 run

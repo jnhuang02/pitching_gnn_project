@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Run the ETL as an EMR step on an existing cluster. Not run as part of this
-# repo's results (the published numbers come from a local Spark run of the
-# same script); provided so the job can be moved to EMR unchanged.
+# Run the ETL as an EMR step on an existing (classic) EMR cluster. The recorded
+# EMR run used EMR Serverless instead: see scripts/emr_serverless_submit.sh.
 #
 #   BUCKET=my-bucket CLUSTER_ID=j-XXXX ./scripts/emr_submit.sh
 set -euo pipefail
 : "${BUCKET:?set BUCKET}" "${CLUSTER_ID:?set CLUSTER_ID}"
-SEASONS=(2021 2022 2023)
+SEASONS=(2021 2022 2023 2024 2025 2026)
 
 aws s3 cp src/pitchgnn/etl_spark.py "s3://${BUCKET}/code/etl_spark.py"
 aws s3 cp src/pitchgnn/config.py   "s3://${BUCKET}/code/config.py"
