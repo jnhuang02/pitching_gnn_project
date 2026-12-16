@@ -1,0 +1,12 @@
+{
+  "measured": "2026-12-15",
+  "deployment": "SAM stack pitchgnn-api, us-east-1, Lambda container arm64 1024 MB behind API Gateway HTTP API",
+  "client": "laptop in California calling us-east-1 over the public internet",
+  "request": "README example request, 1 request every ~1.1 s (under the 1 req/s throttle)",
+  "end_to_end_reused_connection_ms": {"n": 60, "p50": 107, "p95": 125, "max": 365},
+  "end_to_end_new_connection_each_call_ms": {"n": 60, "p50": 274, "p95": 313, "max": 515},
+  "lambda_handler_duration_ms": {"n": 122, "p50": 4.1, "p95": 4.9, "max": 7.6},
+  "cold_start": {"init_duration_ms": 2355, "first_request_end_to_end_ms": 3003},
+  "throttle_check": "10 parallel requests: 4 x 200, 6 x 429",
+  "kill_switch_check": "invoked manually: requests returned 429, predictor concurrency 0; restored with serving/restore_api.sh"
+}

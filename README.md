@@ -5,7 +5,7 @@ Predict the type of the next MLB pitch **before it is thrown**, from the game st
 - **Data:** 4,262,620 regular-season Statcast pitches (2021–2026), via `pybaseball`
 - **ETL:** PySpark, run on **AWS EMR Serverless** (EMR 7.9 / Spark 3.5) and locally; the two outputs are identical row for row
 - **Model:** PyTorch Geometric `TransformerConv` graph encoder + Transformer sequence encoder
-- **Serving:** ONNX Runtime in an AWS Lambda container behind API Gateway (SAM template, **not deployed**)
+- **Serving:** ONNX Runtime in an AWS Lambda container behind API Gateway (SAM; deployed in us-east-1, end-to-end **P95 125 ms** from California)
 
 ## Results
 
@@ -31,7 +31,9 @@ Test set = 2026-07-01 → end of the 2026 regular season (337,159 pitches), neve
 - Next-pitch type is genuinely hard to predict: pitchers deliberately randomize.
 - Single seed; differences under about 0.3 points should be treated as noise.
 
-**Serving latency** (`serving/bench.py`, 2,000 real 2026 pitches replayed as API requests): P50 0.37 ms, **P95 0.40 ms**, P99 0.42 ms. This is the warm handler in-process on an M-series Mac. It **excludes** network, API Gateway and Lambda cold starts, so it is a lower bound, not an end-to-end SLA.
+**Serving latency** (`serving/bench.py`, 2,000 real 2026 pitches replayed as API requests): P50 0.37 ms, **P95 0.40 ms**, P99 0.42 ms. This is the warm handler in-process on an M-series Mac. It **excludes** network, API Gateway and Lambda cold starts, so it is a lower bound.
+
+**Deployed latency** (`artifacts/deployed_latency.json`, 60 requests from a laptop in California to us-east-1 over one kept-alive HTTPS connection, like a browser): P50 107 ms, **P95 125 ms**. Inside Lambda the handler takes P95 4.9 ms; the rest is network and API Gateway. Opening a new connection per call raises P95 to 313 ms, and a cold start takes about 3 s.
 
 ## Design
 
@@ -76,7 +78,7 @@ make test
 
 Total cost was about $0.10. Each EMR output was compared with the local Spark 4 output row by row (82 and 33 columns, numeric tolerance 1e-9): **0 mismatching values**, so the models can be trained from either. The application is capped at 16 vCPU / 64 GB and auto-stops after 5 idle minutes; the job role can only access its one bucket. `scripts/emr_submit.sh` is the equivalent for a classic EMR cluster.
 
-## Serving API (not deployed)
+## Serving API (deployed)
 
 `serving/` contains the Lambda handler, its Dockerfile (numpy + onnxruntime only) and a SAM template:
 
@@ -101,8 +103,8 @@ and returns `{"prediction": "SL", "probabilities": {...}, "known_pitcher": true,
 
 **Cost guards in the template:**
 - API throttling: 1 req/s, burst 2. A full month at that rate is about 2.6M requests, roughly $4.30, so the worst case stays under $5/month.
-- Lambda reserved concurrency: 2.
-- AWS Budgets (account-wide, $5/month): email at $2 actual and at 100% forecasted; at $4 actual, an SNS-triggered function throttles the API to 0 and sets Lambda concurrency to 0. Budgets refresh a few times a day, so the shut-off lags spend; redeploying turns the API back on.
+- Lambda concurrency: not reserved (new AWS accounts allow only 10 concurrent Lambda runs and refuse reservations); the 1 req/s throttle bounds it instead.
+- AWS Budgets (account-wide, $5/month): email at $2 actual and at 100% forecasted; at $4 actual, an SNS-triggered function throttles the API to 0 and sets Lambda concurrency to 0. Budgets refresh a few times a day, so the shut-off lags spend; `serving/restore_api.sh` turns the API back on (a plain `sam deploy` does not, since the template is unchanged).
 
 At hobby traffic, expected cost is near $0 within the free tier, or about $1.65 per 1M requests beyond it.
 

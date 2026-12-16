@@ -6,3 +6,4 @@ data/
 *.log
 .DS_Store
 .ipynb_checkpoints/
+.aws-sam/

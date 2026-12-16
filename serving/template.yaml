@@ -1,5 +1,6 @@
 # AWS SAM template: Lambda (container image) behind an API Gateway HTTP API.
-# NOT deployed. To deploy (creates billable resources and a public endpoint):
+# Deployed as stack pitchgnn-api (us-east-1). To deploy your own copy
+# (creates billable resources and a public endpoint):
 #   sam build -t serving/template.yaml
 #   sam deploy --guided --parameter-overrides AlertEmail=you@example.com
 #
@@ -7,15 +8,17 @@
 #   * API throttling: 1 req/s steady, burst 2. At ~$1.65 per 1M requests
 #     (API Gateway + Lambda + logs), a full month at 1 req/s is ~2.6M requests,
 #     about $4.30. Excess requests get HTTP 429 and never reach Lambda.
-#   * Lambda reserved concurrency 2: hard cap on parallel executions.
+#   * Lambda concurrency: not reserved. New accounts cap all Lambda at 10
+#     concurrent runs and AWS refuses reservations that cut into that; the
+#     1 req/s throttle already bounds parallelism.
 #   * AWS Budgets on the WHOLE account, MonthlyBudgetUsd (default $5):
 #       - email at 40% actual ($2) and at 100% forecasted
 #       - automatic shut-off at 80% actual ($4): the KillSwitch function sets the
 #         API's throttle to 0 (every request gets 429) and Lambda concurrency to 0.
 #     Budgets refresh a few times a day, so the shut-off lags real spend by hours;
 #     the throttle is what bounds the worst case.
-#   * To turn the API back on after a shut-off: redeploy (`sam deploy`), which
-#     restores the throttle and concurrency settings below.
+#   * To turn the API back on after a shut-off: ./serving/restore_api.sh
+#     (`sam deploy` alone won't: the template is unchanged, so nothing updates).
 #   * Not covered: AWS does not document whether requests rejected with 429 are
 #     billed by API Gateway ($1 per 1M if they are).
 AWSTemplateFormatVersion: "2010-09-09"
@@ -56,7 +59,6 @@ Resources:
       Architectures: [arm64]
       MemorySize: 1024
       Timeout: 10
-      ReservedConcurrentExecutions: 2
       Events:
         Predict:
           Type: HttpApi
