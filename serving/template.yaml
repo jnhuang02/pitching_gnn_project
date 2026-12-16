@@ -3,13 +3,21 @@
 #   sam build -t serving/template.yaml
 #   sam deploy --guided --parameter-overrides AlertEmail=you@example.com
 #
-# Cost guards:
-#   * API throttling: 10 req/s steady, burst 20 (excess requests get HTTP 429
-#     and are not billed to Lambda)
-#   * Lambda reserved concurrency 5: hard cap on parallel executions
-#   * AWS Budgets alert at $2/month, actual and forecasted, emailed to AlertEmail.
-#     The budget covers the WHOLE AWS account, not just this stack. It only
-#     notifies; it does not shut anything down.
+# Cost guards (target: under $5/month even if someone hammers the API):
+#   * API throttling: 1 req/s steady, burst 2. At ~$1.65 per 1M requests
+#     (API Gateway + Lambda + logs), a full month at 1 req/s is ~2.6M requests,
+#     about $4.30. Excess requests get HTTP 429 and never reach Lambda.
+#   * Lambda reserved concurrency 2: hard cap on parallel executions.
+#   * AWS Budgets on the WHOLE account, MonthlyBudgetUsd (default $5):
+#       - email at 40% actual ($2) and at 100% forecasted
+#       - automatic shut-off at 80% actual ($4): the KillSwitch function sets the
+#         API's throttle to 0 (every request gets 429) and Lambda concurrency to 0.
+#     Budgets refresh a few times a day, so the shut-off lags real spend by hours;
+#     the throttle is what bounds the worst case.
+#   * To turn the API back on after a shut-off: redeploy (`sam deploy`), which
+#     restores the throttle and concurrency settings below.
+#   * Not covered: AWS does not document whether requests rejected with 429 are
+#     billed by API Gateway ($1 per 1M if they are).
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: Next-pitch prediction API (GNN-Transformer, ONNX Runtime)
@@ -20,14 +28,14 @@ Parameters:
     Description: Email address that receives the budget alerts
   MonthlyBudgetUsd:
     Type: Number
-    Default: 2
+    Default: 5
   ThrottleRateLimit:
     Type: Number
-    Default: 10
+    Default: 1
     Description: Steady-state requests per second across the API
   ThrottleBurstLimit:
     Type: Number
-    Default: 20
+    Default: 2
 
 Resources:
   PitchApi:
@@ -48,7 +56,7 @@ Resources:
       Architectures: [arm64]
       MemorySize: 1024
       Timeout: 10
-      ReservedConcurrentExecutions: 5
+      ReservedConcurrentExecutions: 2
       Events:
         Predict:
           Type: HttpApi
@@ -60,8 +68,63 @@ Resources:
       DockerContext: ..
       Dockerfile: serving/Dockerfile
 
+  # ---- automatic shut-off ---------------------------------------------------
+  BudgetTopic:
+    Type: AWS::SNS::Topic
+
+  BudgetTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref BudgetTopic]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: budgets.amazonaws.com}
+            Action: SNS:Publish
+            Resource: !Ref BudgetTopic
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref AWS::AccountId}
+
+  KillSwitch:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Architectures: [arm64]
+      Handler: index.handler
+      Timeout: 30
+      Environment:
+        Variables:
+          API_ID: !Ref PitchApi
+          FUNCTION_NAME: !Ref PredictFunction
+      InlineCode: |
+        import os
+        import boto3
+
+        def handler(event, context):
+            boto3.client("apigatewayv2").update_stage(
+                ApiId=os.environ["API_ID"], StageName="$default",
+                DefaultRouteSettings={"ThrottlingRateLimit": 0, "ThrottlingBurstLimit": 0})
+            boto3.client("lambda").put_function_concurrency(
+                FunctionName=os.environ["FUNCTION_NAME"], ReservedConcurrentExecutions=0)
+            print("budget threshold crossed: API throttled to 0, predictor concurrency 0")
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: apigateway:PATCH
+              Resource: !Sub "arn:aws:apigateway:${AWS::Region}::/apis/${PitchApi}/stages/*"
+            - Effect: Allow
+              Action: lambda:PutFunctionConcurrency
+              Resource: !GetAtt PredictFunction.Arn
+      Events:
+        Budget:
+          Type: SNS
+          Properties:
+            Topic: !Ref BudgetTopic
+
   CostBudget:
     Type: AWS::Budgets::Budget
+    DependsOn: BudgetTopicPolicy
     Properties:
       Budget:
         BudgetName: !Sub "${AWS::StackName}-monthly"
@@ -71,15 +134,25 @@ Resources:
           Amount: !Ref MonthlyBudgetUsd
           Unit: USD
       NotificationsWithSubscribers:
-        - Notification:   # money already spent this month passed the limit
+        - Notification:   # early warning: 40% of the budget already spent
             NotificationType: ACTUAL
             ComparisonOperator: GREATER_THAN
-            Threshold: 100
+            Threshold: 40
             ThresholdType: PERCENTAGE
           Subscribers:
             - SubscriptionType: EMAIL
               Address: !Ref AlertEmail
-        - Notification:   # on track to pass the limit by month end
+        - Notification:   # 80% spent: shut the API off (and tell the owner)
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: SNS
+              Address: !Ref BudgetTopic
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+        - Notification:   # on track to pass the full budget by month end
             NotificationType: FORECASTED
             ComparisonOperator: GREATER_THAN
             Threshold: 100

@@ -100,9 +100,9 @@ sam deploy --guided --parameter-overrides AlertEmail=you@example.com
 and returns `{"prediction": "SL", "probabilities": {...}, "known_pitcher": true, ...}`.
 
 **Cost guards in the template:**
-- API throttling: 10 req/s, burst 20.
-- Lambda reserved concurrency: 5.
-- AWS Budgets email alert at $2/month, actual and forecasted. This budget is account-wide and only notifies.
+- API throttling: 1 req/s, burst 2. A full month at that rate is about 2.6M requests, roughly $4.30, so the worst case stays under $5/month.
+- Lambda reserved concurrency: 2.
+- AWS Budgets (account-wide, $5/month): email at $2 actual and at 100% forecasted; at $4 actual, an SNS-triggered function throttles the API to 0 and sets Lambda concurrency to 0. Budgets refresh a few times a day, so the shut-off lags spend; redeploying turns the API back on.
 
 At hobby traffic, expected cost is near $0 within the free tier, or about $1.65 per 1M requests beyond it.
 
